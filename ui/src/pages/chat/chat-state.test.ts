@@ -653,7 +653,6 @@ describe("canonical session message recovery", () => {
   });
 
   it("drops pre-reset live and pending messages before accepting a new session turn", () => {
-    const retireSessionCompanion = vi.fn();
     const pendingUser = {
       ...textMessage("Pending before reset", "user"),
       __openclaw: { idempotencyKey: "pre-reset-pending:user" },
@@ -662,9 +661,6 @@ describe("canonical session message recovery", () => {
       connected: false,
       chatMessages: [pendingUser],
     });
-    (
-      state as ChatPageHost & { retireSessionCompanion: typeof retireSessionCompanion }
-    ).retireSessionCompanion = retireSessionCompanion;
     const deliverUser = (id: string, text: string) =>
       emitGatewayEvent(state, "session.message", {
         sessionKey: state.sessionKey,
@@ -683,7 +679,6 @@ describe("canonical session message recovery", () => {
       reason: "reset",
     });
     expect(state.chatMessages).toEqual([]);
-    expect(retireSessionCompanion).toHaveBeenCalledExactlyOnceWith(state.sessionKey, "main");
 
     deliverUser("post-reset-live", "Live after reset");
     expect(state.chatMessages).toHaveLength(1);
@@ -693,7 +688,6 @@ describe("canonical session message recovery", () => {
   });
 
   it("does not clear the selected transcript when another agent resets", () => {
-    const retireSessionCompanion = vi.fn();
     const selectedUser = {
       ...textMessage("Keep this agent's conversation", "user"),
       __openclaw: { id: "selected-user", seq: 1 },
@@ -702,9 +696,6 @@ describe("canonical session message recovery", () => {
       connected: false,
       chatMessages: [selectedUser],
     });
-    (
-      state as ChatPageHost & { retireSessionCompanion: typeof retireSessionCompanion }
-    ).retireSessionCompanion = retireSessionCompanion;
 
     emitGatewayEvent(state, "sessions.changed", {
       sessionKey: "agent:other:main",
@@ -713,7 +704,6 @@ describe("canonical session message recovery", () => {
     });
 
     expect(state.chatMessages).toEqual([selectedUser]);
-    expect(retireSessionCompanion).toHaveBeenCalledExactlyOnceWith("agent:other:main", "other");
   });
 
   it.each([

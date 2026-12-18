@@ -754,7 +754,6 @@ export class ChatPaneRuntime extends ChatPaneLayoutRender {
           progressCardRefresh: detailsProgressRefresh,
           progressCardRefreshReserved: !state.connected || canWriteProgressCard,
         },
-        observerDigest,
         observerRunId,
         catalog,
         agentWorkspace: selectedAgent?.workspace,
